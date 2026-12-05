@@ -659,6 +659,34 @@ Probable cause: 2.4 GHz interference at that time — not proven. No false
 - the peripheral role on a real camera's radio module;
 - operation on other manufacturers' buses.
 
+# Part 3. Phone-to-server relay
+
+Measured on 6 December 2026: the Pixel 7a relays the journal it receives from
+the laptop peripheral (bench 1) to `ackline-server` on a VPS over HTTPS. The
+server stores each device's journal in the same 24-byte record format and
+answers 200 only after `fsync`; the phone advances its "confirmed by the
+server" number only on that answer (`app/lib/relay.dart`, `server/`).
+
+| Test | Scenario | Result | Verdict |
+| --- | --- | --- | --- |
+| S1 | Download of 100,000 records over BLE (balanced, MTU 517, W = 256) with the relay running | BLE download 100,004 records in 213.7 s; the server confirmed the last record 0.5 s after the download ended. SHA-256 of the device journal, the phone's records and the server's journal equal (`2c352ec8…`) | PASS |
+| S2 | Same download with faults (`tests/relay_faults.sh`): server process stopped for 60 s; then 503 answers for 120 s, and during them the app force-stopped and relaunched without reset | 100,004 records; the server's journal byte-identical to the device journal (SHA-256 `1630f6e2…`); 18 retries, 0 duplicates stored; after the relaunch the relay continued from its saved number (42,053), not from 1 | PASS |
+
+Timing in S2, from the phone's log:
+
+- **Server stopped** (nginx answered 502): retries after 1, 2, 4, 8, 16 and
+  30 s; first confirmation 9 s after the server came back.
+- **503 for 120 s with the app killed in the middle**: the relaunched app
+  restored "confirmed 42,053" from its file and kept retrying; first
+  confirmation 20 s after the 503 period ended — the 30 s retry ceiling.
+- **Catch-up**: 56,000 records confirmed in 30 s after the last fault
+  (batches of 2,000 records, 48 kB each).
+
+Not tested: the phone's own network switched off (wireless adb would drop with
+it); from the phone's side it is the same "no answer" path as a stopped server.
+Recovery delay after an outage is bounded by the 30 s retry ceiling; a shorter
+ceiling trades it for more requests during long outages.
+
 ## Reproducing
 
 ```sh

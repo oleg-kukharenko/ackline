@@ -13,7 +13,7 @@ import io.flutter.plugin.common.MethodChannel
 // Exposes the launch intent's extras to Dart so tests can configure and start
 // a measurement without touching the screen, e.g.
 //   adb shell am start -n io.github.olegkukharenko.ackline/.MainActivity \
-//       --es priority high --es phy 2M --ei ack_every 64 --ez reset true --ez autostart true
+//       --es priority high --es phy 2M --ei mtu 247 --ei ack_every 64 --ez reset true --ez autostart true
 // reset clears the stored records first; without it the app resumes from them.
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,6 +67,7 @@ class MainActivity : FlutterActivity() {
                 extras?.getString("priority")?.let { map["priority"] = it }
                 extras?.getString("phy")?.let { map["phy"] = it }
                 if (extras?.containsKey("ack_every") == true) map["ack_every"] = extras.getInt("ack_every")
+                if (extras?.containsKey("mtu") == true) map["mtu"] = extras.getInt("mtu")
                 if (extras?.containsKey("ack_interval") == true) map["ack_interval"] = extras.getInt("ack_interval")
                 if (extras?.containsKey("autostart") == true) map["autostart"] = extras.getBoolean("autostart")
                 if (extras?.containsKey("reset") == true) map["reset"] = extras.getBoolean("reset")

@@ -48,5 +48,5 @@ the Kotlin code uses only the Android SDK.
 
 | Package | License | How it is used |
 | --- | --- | --- |
-| Go standard library | BSD-3-Clause | `tools/dumpstat` |
+| Go standard library | BSD-3-Clause | `tools/dumpstat`, `server/` (no third-party Go modules) |
 | TI Processor SDK Linux (toolchain, sysroot) | TI and open-source licenses per component | cross-compiling for the SK-TDA4VM; not distributed here |

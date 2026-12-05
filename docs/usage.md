@@ -253,3 +253,23 @@ ordinary user, or installed with the systemd units in `deploy/`. Details: [sim/R
 `j1939-req --if IFACE [--tx] [--sa 0xF9] [--min-interval S] [--allow PGN]...`
 reads `req PGN DST` lines and prints one result line per request.
 
+## Server and relay
+
+```sh
+cd server && go test ./... && CGO_ENABLED=0 go build -o ackline-server .
+ACKLINE_TOKENS=<device token> ACKLINE_ADMIN_TOKEN=<admin token> \
+    ./ackline-server -listen 127.0.0.1:8795 -data /var/lib/ackline-server
+```
+
+Behind nginx with HTTPS: `server/deploy/nginx-site.conf.example`; as a service:
+`server/deploy/ackline-server.service` (tokens in `/etc/ackline-server/env`).
+
+The app relays only when built with the server and a token:
+
+```sh
+flutter build apk --debug --dart-define=RELAY_URL=https://your.host --dart-define=RELAY_TOKEN=<device token>
+```
+
+The screen shows "Server" (state) and "Confirmed by server". Fault test:
+`SERVER_SSH=user@host RELAY_URL=https://your.host ADMIN_TOKEN=... tests/relay_faults.sh`
+with `tests/phone_bench.sh` running.

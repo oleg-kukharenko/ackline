@@ -198,6 +198,25 @@ is logged with a timestamp.
 | `bus cut` / `bus restore` | all frames stop at once / resume in the engine mode from before the cut |
 | `drop ID` / `undrop ID` | stop / resume one 29-bit identifier (hex) |
 
+## Phone to server (HTTPS)
+
+`server/` (`ackline-server`) stores each device's journal in the same 24-byte
+record format. Every request carries `Authorization: Bearer <token>`.
+
+| Method | Path | Body / answer |
+| --- | --- | --- |
+| POST | `/v1/devices/{id}/records` | body: consecutive records (at most 4,096); 200 `{"last_seq", "stored", "duplicates"}` only after `fsync`; 409 `{"error":"gap","next"}` if the batch would leave a gap; 409 `conflict` if a stored number holds different bytes; 400 for a bad CRC or length |
+| GET | `/v1/devices/{id}/status` | `{"last_seq", "updated"}` |
+| POST | `/v1/admin/fault?seconds=N` | admin token; the record endpoint answers 503 for N seconds (tests) |
+| GET | `/healthz`, `/` | liveness; status page |
+
+Records the server already holds are accepted again without being stored twice,
+so the phone may resend a batch whose answer it never saw. The phone keeps
+"confirmed by the server" in a file and advances it only on 200; it retries
+after 1, 2, 4 … 30 s. The device id is derived from a hash of the peripheral's
+address and of the journal's first record, so the Bluetooth address does not
+reach the server and a new journal gets a new name.
+
 ## Bus-reading process to agent (SK-TDA4VM bench)
 
 `can-host` sends the agent 24-byte messages over `SOCK_SEQPACKET`

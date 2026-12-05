@@ -8,7 +8,8 @@ journal on disk and hands it to the driver's phone over Bluetooth LE — without
 losing or repeating a record, and telling "engine off", "bus not visible" and
 "link lost" apart within 5 seconds. It is a reference for integrators who build
 on certified ELDs and need a reliable link from the in-cab device to the
-driver's phone, which relays the data to the fleet server.
+driver's phone, which relays the data to the fleet server — and the relay
+from the phone to the server is part of the project too.
 
 ![Architecture: Raspberry Pi as the truck, SK-TDA4VM automotive board as the in-cab device, Android phone](docs/img/ackline_architecture.png)
 
@@ -20,6 +21,7 @@ driver's phone, which relays the data to the fleet server.
 | State changes on the phone, bus → board → phone, 60 transitions | 0.2–4.4 s, limit 5 s |
 | Listen-only on a live 250 kbit/s bus, 21 min | 0 frames transmitted, nothing acknowledged |
 | Instant reboot of the board, 5 times | the phone continues exactly after the last record on disk; no number issued twice |
+| Relay phone → server over HTTPS with the server stopped 60 s, 503 for 120 s and the app killed | server journal byte-identical to the device journal, 100,004 records |
 
 Not a certified ELD and not a replacement for one. See [What it does not do](#what-it-does-not-do) and [SAFETY.md](SAFETY.md).
 
@@ -61,6 +63,9 @@ An in-cab device of an ELD system has three jobs that look simple and are not:
 5. On the bus side, a portable C core reads in listen-only mode, detects
    250/500 kbit/s without transmitting, filters and throttles the PGNs, and
    opens a short, whitelisted request window for engine hours and VIN.
+6. The phone relays the journal to the server over HTTPS by the same rule:
+   a batch leaves the phone's queue only after the server confirms it is on
+   disk; without an answer the same batch is sent again.
 
 Details: [docs/protocol.md](docs/protocol.md).
 
@@ -76,6 +81,7 @@ Details: [docs/protocol.md](docs/protocol.md).
 | `src/cancore/` | `libcancore`: bus-reading core — bitrate detection without transmitting, PGN filter, throttling, BAM tracking, request window; depends only on libc | C11 |
 | `src/j1939req/` | `libj1939req`: one bounded request (PGN 59904) and its answer — single frame, BAM, RTS/CTS; NACK and timeouts; whitelist and rate limit; libc only. `j1939-req` command-line tool | C11 |
 | `src/canhost/` | `can-host`: the core on SocketCAN, feeding the agent through a socket | C11 |
+| `server/` | `ackline-server`: receives the journal relayed by the phone over HTTPS, stores it per device in the same record format, answers only after `fsync`; standard library only | Go |
 | `sim/` | `bus-gen` and `ecu-sim`: a Raspberry Pi playing the truck (J1939 stream, engine ECU answering hours and VIN, DM1, fault commands) | C11 |
 | `tools/dumpstat/` | statistics of a `candump -L` recording: PGNs, periods, requests, transport sessions | Go |
 | `tests/` | 6 unit-test suites (`ctest`) and the scenario scripts of every test | C, C++, bash |
@@ -155,7 +161,6 @@ Pitfalls worth knowing before you build something similar: [docs/pitfalls.md](do
   certified ELD hardware through its vendor SDK, reusing Ackline's journal,
   resume and heartbeat design. The scheme is the same for any such device;
   only the layer that takes data from the SDK changes.
-- Phone-to-server relay with the same "confirmed before it leaves" rule.
 - Longer-term paths and their trade-offs: [docs/context.md](docs/context.md).
 
 ## What it does not do
@@ -163,8 +168,6 @@ Pitfalls worth knowing before you build something similar: [docs/pitfalls.md](do
 - **No pairing and no encryption yet.** Any device in range can read the
   journal. Planned: LE Secure Connections pairing with bonding; deferred so that
   its cost is measured separately. See [SECURITY.md](SECURITY.md).
-- **No phone-to-server relay.** Ackline covers the device-to-phone link; the
-  upload from the phone to the fleet server is left to the integrator.
 - One client at a time; no journal rotation.
 - No iOS client (not built: no macOS host).
 - No OBD-II or J1587.

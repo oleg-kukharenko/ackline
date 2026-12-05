@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# ackline-server behind nginx. Tokens live in /etc/ackline-server/env (mode 600):
+#   ACKLINE_TOKENS=<device token>[,<device token>...]
+#   ACKLINE_ADMIN_TOKEN=<token for POST /v1/admin/fault>
+[Unit]
+Description=Ackline server: journal records relayed by phones
+After=network.target
+
+[Service]
+User=ackline-srv
+Group=ackline-srv
+EnvironmentFile=/etc/ackline-server/env
+ExecStart=/opt/ackline-server/ackline-server -listen 127.0.0.1:8795 -data /var/lib/ackline-server
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/ackline-server
+
+[Install]
+WantedBy=multi-user.target

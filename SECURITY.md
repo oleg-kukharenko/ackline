@@ -15,6 +15,12 @@ application level. It is deferred because the prototype measures the transport
 first: pairing changes the reconnection path, and its cost has to be measured
 on its own rather than mixed into the resume numbers.
 
+**Phone to server.** The relay uses HTTPS and a bearer token. In this version
+the token is set at build time and shared by all phones of a build; a
+production setup needs a token per phone, issued at registration and
+revocable. The server accepts records only from holders of a token and stores
+nothing it cannot verify (CRC, consecutive numbers).
+
 Other limits worth knowing:
 
 - one client at a time, without authorisation of that client;

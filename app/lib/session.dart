@@ -17,6 +17,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'heartbeat.dart';
 import 'protocol.dart';
+import 'relay.dart';
 import 'store.dart';
 import 'vehicle_data.dart';
 
@@ -29,6 +30,7 @@ class Settings {
   PhyChoice phy = PhyChoice.le1m;
   int ackEvery = 128; // N
   int ackIntervalMs = 200; // T
+  int mtu = 517; // ATT MTU requested after connecting (23..517)
 }
 
 class _LinkLost implements Exception {
@@ -141,6 +143,8 @@ class JournalSession {
 
   RecordStore? _store;
   String? _idFile;
+  Relay? relay; // phone -> server, off unless RELAY_URL was set at build time
+  List<int>? _firstRecord;
   int resumedFrom = 0; // records restored from storage at app start
 
   /// Loads the records kept from earlier runs of the app, so that a killed
@@ -163,10 +167,36 @@ class JournalSession {
       final id = (await idf.readAsString()).trim();
       if (id.isNotEmpty) _knownRemoteId = id;
     }
+    final r = Relay(
+      storePath: store.path,
+      statePath: '${dir.path}/relay_state.txt',
+      available: () => _store?.records ?? 0,
+      deviceIdSource: _relayDeviceId,
+      log: _event,
+    );
+    relay = r;
+    await r.start();
     _event(store.records > 0
         ? 'restored ${store.records} records from storage'
             '${store.truncatedBytes > 0 ? ' (cut ${store.truncatedBytes} damaged bytes)' : ''}'
         : 'storage empty');
+  }
+
+  /// Server-side name of this journal: a hash of the peripheral's address and
+  /// of the journal's first record (a new journal gets a new name).
+  String? _relayDeviceId() {
+    final id = _knownRemoteId;
+    final store = _store;
+    if (id == null || store == null || store.records == 0) return null;
+    if (_firstRecord == null) {
+      final raf = File(store.path).openSync();
+      try {
+        _firstRecord = raf.readSync(recordSize);
+      } finally {
+        raf.closeSync();
+      }
+    }
+    return Relay.deviceIdFor(id, _firstRecord!);
   }
 
   void _rememberRemoteId(String id) {
@@ -223,6 +253,8 @@ class JournalSession {
   Future<void> reset() async {
     await init();
     await _store?.reset();
+    _firstRecord = null;
+    await relay?.reset();
     resumedFrom = 0;
     rx = Receiver(1);
     _accepted.clear();
@@ -294,7 +326,7 @@ class JournalSession {
       }
     }));
 
-    mtu = await device.requestMtu(517);
+    mtu = await device.requestMtu(settings.mtu);
     requestedPriority = settings.priority.name;
     await device.requestConnectionPriority(connectionPriorityRequest: settings.priority);
     if (settings.phy == PhyChoice.le2m) {

@@ -15,7 +15,7 @@
 #          Bluetooth off 5-30 s or 1 s, kill -9 peripheral, kill -9 app, force-stop app
 #          (the app resumes from its stored records after a relaunch)
 # Exit code: 0 if the app's SHA-256 matched the journal, 1 mismatch, 3 start failed, 4 timeout.
-# Optional: PRIORITY=balanced|high|"low power", PHY=1M|2M (app settings, P5);
+# Optional: PRIORITY=balanced|high|"low power", PHY=1M|2M, MTU=23..517 (app settings, P5);
 # the send window is taken from $WORK/window when the peripheral is restarted.
 # Waits for the app's automatic report and prints the report server's verdict.
 
@@ -116,7 +116,7 @@ case "${PHY:-1M}" in
 esac
 launch_app() {  # $1 = true: clear the app's stored records first
     adb shell am start -n "$PKG/.MainActivity" --es priority "$prio" --es phy "$phy" \
-        --ez reset "$1" --ez autostart true >/dev/null
+        --ei mtu "${MTU:-517}" --ez reset "$1" --ez autostart true >/dev/null
 }
 launch_app true
 sleep 3

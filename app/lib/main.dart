@@ -10,6 +10,7 @@ import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 import 'heartbeat.dart';
 import 'protocol.dart';
+import 'relay.dart';
 import 'session.dart';
 import 'vehicle_data.dart';
 
@@ -85,6 +86,7 @@ class _MeasureScreenState extends State<MeasureScreen> {
         st.phy = PhyChoice.le2m;
     }
     if (extras['ack_every'] is int) _ackEvery.text = '${extras['ack_every']}';
+    if (extras['mtu'] is int) st.mtu = (extras['mtu'] as int).clamp(23, 517);
     if (extras['ack_interval'] is int) _ackInterval.text = '${extras['ack_interval']}';
     if (extras['reset'] == true) await session.reset();
     if (mounted) setState(() {});
@@ -249,6 +251,8 @@ class _MeasureScreenState extends State<MeasureScreen> {
           _row('Notifications', '${s.notifications}'),
           _row('Records per notification', s.averageRecordsPerNotification.toStringAsFixed(2)),
           _row('Sessions / reconnects', '${s.sessions} / ${s.reconnects}'),
+          _row('Server', Relay.configuredByBuild ? (s.relay?.state ?? '-') : 'off (no RELAY_URL)'),
+          _row('Confirmed by server', '${s.relay?.confirmed ?? 0} of ${rx.lastInOrder}'),
           _row('Restored from storage at app start', '${s.resumedFrom}'),
         ]),
         _section('Speed', [
