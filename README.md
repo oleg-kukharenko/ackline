@@ -143,8 +143,10 @@ results:
 - **V6 failed first.** After instant reboots of the board the phone held 19–35
   records the disk no longer had, and numbers were issued again. Streaming
   only synced records fixed it; `kill -9` had never shown the problem.
-- **MTU 247 beats MTU 517** on both peripheral controllers measured: a
-  notification longer than one link-layer packet costs a whole connection event.
+- **MTU 247 beats MTU 517** on both peripheral controllers and on the phone
+  (34.78 against 23.15–23.57 kB/s at W = 512, `high`): a notification longer
+  than one link-layer packet costs a whole connection event. On Android 17 the
+  phone negotiates 517 itself, so the limit has to be set on the device side.
 - **H4 is unstable**: the heartbeat gap during a download exceeded 2 s in three
   afternoon runs and stayed near 1 s in five evening runs; probably 2.4 GHz
   interference, not proven.

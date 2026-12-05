@@ -408,6 +408,33 @@ Not done: H4b (short radio fade with the phone shielded for 3–4 s — manual)
 and the "X1 as peripheral, Pixel as central" cross-check.
 
 
+## Android: window × MTU, repeated (6 December 2026)
+
+Bench 1 (laptop peripheral, Pixel 7a, Android 17), 100,000 records per drain,
+relay to the server off. Asked in a comment: was W = 128 measured at MTU 247?
+It had not been; these runs answer it.
+
+**The app cannot choose the MTU on this phone.** With `requestMtu(247)` the
+negotiated ATT MTU was 517 in every run: the phone negotiates 517 itself and
+ignores a smaller request. MTU 247 was therefore set on the peripheral side
+(`[GATT] ExchangeMTU=247` in `/etc/bluetooth/main.conf`), as on the SK-TDA4VM;
+the reports show 247 negotiated in each of those runs.
+
+| W | Priority | MTU 517, kB/s (two runs) | MTU 247, kB/s | MTU 247 vs 517 |
+| --- | --- | --- | --- | --- |
+| 128 | balanced | 9.14, 9.22 | **14.30** | ×1.6 |
+| 128 | high | 16.70, 16.13 | **21.47** | ×1.3 |
+| 512 | balanced | 12.26, 12.32 | **26.58** | ×2.2 |
+| 512 | high | 23.15, 23.57 | **34.78** | ×1.5 |
+
+All 12 drains: 0 gaps, 0 duplicates, 0 CRC errors, 0 reconnects, SHA-256
+equal to the journal. The MTU 517 values repeat P5 (22 November) within a few
+per cent. MTU 247 + W = 512 + `high` (34.78 kB/s, 100,005 records in 69.0 s) is
+the fastest phone result of the project, and the same order as the SK-TDA4VM
+best (34.26 kB/s): with MTU 247 a notification fits one link-layer packet, and
+several go per connection event. The window matters at both MTUs; at
+MTU 247 W = 128 costs 38–46 % against W = 512.
+
 # Part 2. SK-TDA4VM bench: real J1939 bus → automotive ARM board → BLE → phone
 
 Measured on 23–26 November 2026. The SK-TDA4VM is TI's starter kit for the
