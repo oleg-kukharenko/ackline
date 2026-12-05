@@ -915,6 +915,14 @@ private:
                 if (acks_.advance(session_acked_)) status_.acked_seq = acks_.value();
                 logf("Control: START %u (journal last %u, %u to send)%s", msg->seq, last,
                      last + 1 - msg->seq, data_fd_ < 0 ? ", waiting for subscription" : "");
+                drain_ = DrainStats{};
+                if (last >= msg->seq) {
+                    drain_.active = true;
+                    drain_.start_seq = msg->seq;
+                    drain_.target_seq = last;
+                    drain_.start_usec = now_usec(CLOCK_MONOTONIC);
+                    drain_.socket_full = socket_full_events_;
+                }
                 pump();
                 return 0;
             }
@@ -926,6 +934,7 @@ private:
                 }
                 ++acks_received_;
                 if (msg->seq > session_acked_) {
+                    measure_ack(msg->seq);
                     session_acked_ = msg->seq;
                     if (acks_.advance(msg->seq)) status_.acked_seq = acks_.value();
                         pump();
@@ -970,6 +979,11 @@ private:
         for (;;) {
             const uint32_t in_flight = next_send_ - 1 - session_acked_;
             const uint32_t last = durable_seq_;
+            if (in_flight >= opt_.window && next_send_ <= last && drain_.active &&
+                !drain_.stalled) {
+                drain_.stalled = true;
+                drain_.stall_start_usec = now_usec(CLOCK_MONOTONIC);
+            }
             if (in_flight >= opt_.window || next_send_ > last) return;
             const uint64_t room = uint64_t{opt_.window} - in_flight;
             const uint64_t available = uint64_t{last} - next_send_ + 1;
@@ -1019,7 +1033,53 @@ private:
             next_send_ = end + 1;
             sent_records_ += n;
             ++sent_packets_;
+            if (drain_.active) {
+                const uint64_t t = now_usec(CLOCK_MONOTONIC);
+                for (uint32_t s = first; s <= end; ++s) sent_usec_[s & (kSentRing - 1)] = t;
+                drain_.records += n;
+                ++drain_.packets;
+            }
         }
+    }
+
+    // Measurement only: ACK latency, window stalls, and the summary line once
+    // the backlog present at START is acknowledged.
+    void measure_ack(uint32_t seq) {
+        if (!drain_.active) return;
+        const uint64_t now = now_usec(CLOCK_MONOTONIC);
+        ++drain_.acks;
+        const uint64_t sent = sent_usec_[seq & (kSentRing - 1)];
+        if (sent && now >= sent) drain_.ack_lat_us.push_back(static_cast<uint32_t>(now - sent));
+        if (drain_.stalled) {
+            drain_.stalled = false;
+            drain_.stalls_us.push_back(static_cast<uint32_t>(now - drain_.stall_start_usec));
+        }
+        if (seq < drain_.target_seq) return;
+        drain_.active = false;
+        auto pct = [](std::vector<uint32_t>& v, double p) -> double {
+            if (v.empty()) return 0;
+            const size_t i = std::min(v.size() - 1, static_cast<size_t>(p * (v.size() - 1) + 0.5));
+            std::nth_element(v.begin(), v.begin() + static_cast<long>(i), v.end());
+            return v[i] / 1000.0;
+        };
+        uint64_t idle = 0;
+        for (uint32_t s : drain_.stalls_us) idle += s;
+        const double secs = (now - drain_.start_usec) / 1e6;
+        const uint64_t bytes = uint64_t{drain_.target_seq - drain_.start_seq + 1} * jp::kRecordSize;
+        auto& st = drain_.stalls_us;
+        auto& al = drain_.ack_lat_us;
+        const double st_min = st.empty() ? 0 : *std::min_element(st.begin(), st.end()) / 1000.0;
+        const double st_max = st.empty() ? 0 : *std::max_element(st.begin(), st.end()) / 1000.0;
+        const double al_min = al.empty() ? 0 : *std::min_element(al.begin(), al.end()) / 1000.0;
+        const double al_max = al.empty() ? 0 : *std::max_element(al.begin(), al.end()) / 1000.0;
+        logf("drain stats: seq %u..%u, %.3f s, %.2f kB/s, W %u, MTU %u, notifications %llu, "
+             "acks %llu, stalls %zu (min %.1f / median %.1f / max %.1f ms, idle %.3f s), "
+             "ack latency min %.1f / median %.1f / p90 %.1f / max %.1f ms, socket full %llu",
+             drain_.start_seq, drain_.target_seq, secs, bytes / 1000.0 / secs, opt_.window,
+             session_mtu_, static_cast<unsigned long long>(drain_.packets),
+             static_cast<unsigned long long>(drain_.acks), st.size(), st_min, pct(st, 0.5),
+             st_max, idle / 1e6, al_min, pct(al, 0.5), pct(al, 0.9), al_max,
+             static_cast<unsigned long long>(socket_full_events_ - drain_.socket_full));
     }
 
     void arm_coalesce_timer(uint64_t when_usec) {
@@ -1464,6 +1524,24 @@ private:
     uint64_t progress_ticks_ = 0;
     uint64_t last_partial_usec_ = 0;
     bus::SourcePtr coalesce_source_;
+
+    // Measurement only (does not affect sending): per-download window stalls
+    // and ACK latency, logged once when a START's backlog is fully acknowledged.
+    // Times are when the peripheral handed a record to bluetoothd's socket and
+    // when bluetoothd delivered the ACK write, not air times.
+    static constexpr uint32_t kSentRing = 1u << 17;  // >= max window (65535)
+    std::vector<uint64_t> sent_usec_ = std::vector<uint64_t>(kSentRing, 0);
+    struct DrainStats {
+        bool active = false;
+        uint32_t start_seq = 0;
+        uint32_t target_seq = 0;  // journal end at START
+        uint64_t start_usec = 0;
+        uint64_t records = 0, packets = 0, acks = 0, socket_full = 0;
+        bool stalled = false;
+        uint64_t stall_start_usec = 0;
+        std::vector<uint32_t> stalls_us;     // window full -> ACK that reopened it
+        std::vector<uint32_t> ack_lat_us;    // acked record handed to socket -> ACK
+    } drain_;
 };
 
 void log_recovery(const jp::Journal& journal) {
