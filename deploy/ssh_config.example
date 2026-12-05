@@ -1,0 +1,11 @@
+# Example ssh configuration for the bench (merge into your ssh client configuration and edit).
+# Addresses are documentation examples (RFC 5737).
+Host ackline-board
+    HostName 192.0.2.20
+    User root
+
+Host ackline-sim
+    HostName 192.0.2.30
+    User pi
+
+# Then: BOARD=ackline-board SIM_HOST=ackline-sim tests/ti_block_a.sh

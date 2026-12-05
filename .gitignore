@@ -1,0 +1,14 @@
+internal/
+build*/
+.dart_tool/
+.gradle/
+.idea/
+.vscode/
+*.apk
+*.btsnoop
+local.properties
+key.properties
+*.jks
+journal.bin*
+received.bin*
+*.iml

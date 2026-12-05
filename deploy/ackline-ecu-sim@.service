@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: Apache-2.0
+# Raspberry Pi bus simulator: ecu-sim (engine ECU 0x00: answers, DM1, ACK) on the CAN port given as
+# the instance name, e.g. "systemctl enable --now ackline-ecu-sim@can1".
+# Install the binaries in /opt/ackline-sim (see sim/README.md). The port is
+# brought up at 250 kbit/s first; bring up MCP2515 ports one after another
+# (a concurrent bring-up on one SPI bus froze a Pi Zero 2 W).
+[Unit]
+Description=Ackline simulator: ecu-sim on %i
+After=ackline-bus-gen@can0.service
+After=network.target
+
+[Service]
+User=pi
+AmbientCapabilities=CAP_NET_ADMIN
+ExecStartPre=+/sbin/ip link set %i down
+ExecStartPre=+/sbin/ip link set %i type can bitrate 250000 restart-ms 100
+ExecStartPre=+/sbin/ip link set %i up
+ExecStart=/opt/ackline-sim/ecu-sim --if %i --ctl /run/ackline-sim/ecu-sim.ctl
+RuntimeDirectory=ackline-sim
+RuntimeDirectoryPreserve=yes
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

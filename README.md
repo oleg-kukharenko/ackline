@@ -1,0 +1,187 @@
+# Ackline ELD
+
+**A J1939 journal that survives power loss and reaches the driver's phone over BLE byte for byte — measured under 340 random faults (300 with a Linux central, 40 with an Android phone).**
+
+Ackline ELD is research for **ELD (electronic logging device) prototypes**: the
+data path of an in-cab device that listens to a truck's J1939 bus, keeps a
+journal on disk and hands it to the driver's phone over Bluetooth LE — without
+losing or repeating a record, and telling "engine off", "bus not visible" and
+"link lost" apart within 5 seconds. It is a reference for integrators who build
+on certified ELDs and need a reliable link from the in-cab device to the
+driver's phone, which relays the data to the fleet server.
+
+![Architecture: Raspberry Pi as the truck, SK-TDA4VM automotive board as the in-cab device, Android phone](docs/img/ackline_architecture.png)
+
+| Measured | Result |
+| --- | --- |
+| 300 random faults in one transfer (adapter off, `kill -9` and SIGTERM of the peripheral, `kill -9` of the client), 1 h 45 min | 315,312 records, byte-identical, no manual action |
+| Download to Android (Pixel 7a), laptop peripheral | 11.9–13.3 kB/s at `balanced`, 24.4–24.7 kB/s at `high` connection priority |
+| Download from the automotive SK-TDA4VM board (Bluetooth 4.2) | 12.5–34.3 kB/s; best MTU 247 + `high` |
+| State changes on the phone, bus → board → phone, 60 transitions | 0.2–4.4 s, limit 5 s |
+| Listen-only on a live 250 kbit/s bus, 21 min | 0 frames transmitted, nothing acknowledged |
+| Instant reboot of the board, 5 times | the phone continues exactly after the last record on disk; no number issued twice |
+
+Not a certified ELD and not a replacement for one. See [What it does not do](#what-it-does-not-do) and [SAFETY.md](SAFETY.md).
+
+## Why
+
+Many ELD providers build on the same in-cab hardware and face the same
+task: move the data from the device to the driver's phone over BLE without
+losing it, whatever breaks. The market context, six development paths (from
+fleet telemetry to a full ELD, other devices, open hardware and security) and
+the scope: [docs/context.md](docs/context.md).
+
+An in-cab device of an ELD system has three jobs that look simple and are not:
+
+1. **Hand over the whole journal, whatever breaks.** The radio fades, the
+   device process crashes, Android freezes the app in the background, BlueZ
+   caches stale services, the power goes. Each of these was hit on the bench
+   and each lost or duplicated data before it was fixed.
+2. **Tell the driver what is happening within seconds.** Android keeps the
+   link open when the peripheral process is dead, and a multi-minute download
+   hides the live state behind the backlog. Liveness has to come from a
+   heartbeat, and live values need their own path.
+3. **Read the truck's bus without touching it** — and still ask the engine ECU
+   for engine hours and VIN. One stray frame or acknowledgement on someone
+   else's bus is interference.
+
+## How it works
+
+1. The device journals 24-byte records (CAN frame with 29-bit ID and DLC,
+   device event or time anchor; CRC-16) in an append-only file, syncs it every
+   100 ms and serves only synced records.
+2. The phone subscribes and sends **START** with the record after the last one
+   it holds; the device streams within a window W past the last **ACK**. The
+   client's START is the source of truth for resume.
+3. A gap or a CRC error makes the client restart from the expected record;
+   any disconnect ends in a reconnect and START from the next record.
+4. A **Status** heartbeat every 500 ms carries the frame age, bus state, engine
+   state and uptime; **Live Data** carries fresh copies of up to 8 signals
+   during a download. No notification for 2 s → "link lost".
+5. On the bus side, a portable C core reads in listen-only mode, detects
+   250/500 kbit/s without transmitting, filters and throttles the PGNs, and
+   opens a short, whitelisted request window for engine hours and VIN.
+
+Details: [docs/protocol.md](docs/protocol.md).
+
+![Protocol: START, window, cumulative ACK, restart from the expected record, Status heartbeat](docs/img/ackline_protocol.png)
+
+## What is in the repository
+
+| Path | What | Language |
+| --- | --- | --- |
+| `src/peripheral/` | `ackline-peripheral`: BLE GATT peripheral on BlueZ (sd-bus, one sd-event loop, notifications through `AcquireNotify`, no third-party BLE library), journal, heartbeat, Live Data | C++17 |
+| `src/client/` | `ackline-client`: Linux central for tests — resume, CRC and continuity checks, state machine, measurements | C++17 |
+| `app/` | Android app (central) running as a foreground service; independent implementation of the format | Flutter, Kotlin |
+| `src/cancore/` | `libcancore`: bus-reading core — bitrate detection without transmitting, PGN filter, throttling, BAM tracking, request window; depends only on libc | C11 |
+| `src/j1939req/` | `libj1939req`: one bounded request (PGN 59904) and its answer — single frame, BAM, RTS/CTS; NACK and timeouts; whitelist and rate limit; libc only. `j1939-req` command-line tool | C11 |
+| `src/canhost/` | `can-host`: the core on SocketCAN, feeding the agent through a socket | C11 |
+| `sim/` | `bus-gen` and `ecu-sim`: a Raspberry Pi playing the truck (J1939 stream, engine ECU answering hours and VIN, DM1, fault commands) | C11 |
+| `tools/dumpstat/` | statistics of a `candump -L` recording: PGNs, periods, requests, transport sessions | Go |
+| `tests/` | 6 unit-test suites (`ctest`) and the scenario scripts of every test | C, C++, bash |
+| `deploy/` | systemd units, SDK toolchain file, deploy script, `main.conf` fragment | — |
+| `docs/` | protocol, test benches, board, results, pitfalls, usage | — |
+| `measurements/` | raw data behind the results | — |
+
+## Quick start (bench 1: two Linux machines)
+
+Ubuntu 24.04 on both machines, Bluetooth LE adapter, BlueZ:
+
+```sh
+sudo apt install build-essential cmake pkg-config libsystemd-dev bluez
+cmake -S . -B build && cmake --build build -j && ctest --test-dir build
+```
+
+```sh
+./build/ackline-peripheral -j /var/tmp/j.bin       # peripheral: journal + generator, 50 records/s
+./build/ackline-client --duration 60 -o rx.bin      # central: live stream for 60 s, RESULT and HEARTBEAT lines
+echo "engine off" > /var/tmp/j.bin.ctl              # peripheral: the central shows "engine off" within 2 s
+```
+
+A drain of a prepared journal: `ackline-peripheral -j /var/tmp/t2.bin --prefill 100000`,
+then `ackline-peripheral -j /var/tmp/t2.bin -r 0` and `ackline-client --drain -o rx.bin`;
+`cmp rx.bin /var/tmp/t2.bin` must print nothing. No root is needed on the peripheral.
+
+The Android app:
+
+```sh
+cd app && flutter test && flutter build apk --debug
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+```
+
+Options, scenario scripts and the phone test harness: [docs/usage.md](docs/usage.md).
+
+## Hardware bench
+
+The full data path runs on the **SK-TDA4VM, TI's starter kit for the TDA4VM
+automotive processor**, on a real 250 kbit/s J1939 bus. A Raspberry Pi Zero 2 W
+with two MCP2515 controllers plays the truck, a Pixel 7a the driver's phone.
+Wiring, termination, start-up and scripts: [docs/test-bench.md](docs/test-bench.md);
+the board: [docs/board-sk-tda4vm.md](docs/board-sk-tda4vm.md).
+
+The truck side can also be built with
+[CAN-logger](https://github.com/oleg-kukharenko/CAN-logger), a two-bus CAN
+device on a Raspberry Pi Zero 2 W that works as a J1939 logger and also as a
+generator and simulator of any bus (J1939, J1962, body bus and others) with
+an ECU simulator and replay; `sim/` here is the minimal simulator the
+measurements were made with.
+
+## Results
+
+All tests, with failures and reruns as they happened:
+[docs/results.md](docs/results.md). **All data in these results are
+synthetic** — the peripheral's built-in generator, `bus-gen` and `ecu-sim`.
+Tests on a real-vehicle recording are not part of this publication. Among the
+results:
+
+- **V6 failed first.** After instant reboots of the board the phone held 19–35
+  records the disk no longer had, and numbers were issued again. Streaming
+  only synced records fixed it; `kill -9` had never shown the problem.
+- **MTU 247 beats MTU 517** on both peripheral controllers measured: a
+  notification longer than one link-layer packet costs a whole connection event.
+- **H4 is unstable**: the heartbeat gap during a download exceeded 2 s in three
+  afternoon runs and stayed near 1 s in five evening runs; probably 2.4 GHz
+  interference, not proven.
+- **B3's 2 ms timestamp criterion was not confirmed**: the witness had its own
+  clock (differences up to 4.5 ms).
+- **The bench found 9 bugs the unit tests did not**, among them a new BAM taken
+  as the continuation of a VIN and an EndOfMsgAck left in the controller.
+
+Pitfalls worth knowing before you build something similar: [docs/pitfalls.md](docs/pitfalls.md).
+
+## Roadmap
+
+- An HOS (hours of service) application for Android and iOS on top of
+  certified ELD hardware through its vendor SDK, reusing Ackline's journal,
+  resume and heartbeat design. The scheme is the same for any such device;
+  only the layer that takes data from the SDK changes.
+- Phone-to-server relay with the same "confirmed before it leaves" rule.
+- Longer-term paths and their trade-offs: [docs/context.md](docs/context.md).
+
+## What it does not do
+
+- **No pairing and no encryption.** Any device in range can read the journal.
+  See [SECURITY.md](SECURITY.md).
+- **No phone-to-server relay.** Ackline covers the device-to-phone link; the
+  upload from the phone to the fleet server is left to the integrator.
+- One client at a time; no journal rotation.
+- No iOS client (not built: no macOS host).
+- No OBD-II or J1587.
+- Requests were not tested against a real ECU: they use a fixed source
+  address 0xF9 without address claim, and whether a real ECU answers it is
+  unknown.
+- Not a certified ELD.
+
+## Safety
+
+The device can transmit on a vehicle bus (PGN 59904 requests). Transmission is
+off by default; only whitelisted PGNs (65253, 65260) may be requested, at most
+once per 60 s, and every refusal happens before anything is sent. Every CAN
+connector of the SK-TDA4VM has a non-removable 120 Ω terminator. Connecting to
+a vehicle bus is at your own risk, only on a stationary vehicle and with the
+owner's permission. Read [SAFETY.md](SAFETY.md) first.
+
+## License
+
+[Apache License 2.0](LICENSE). Third-party components: [THIRD_PARTY.md](THIRD_PARTY.md).
+Copyright 2026 Oleg Kukharenko.

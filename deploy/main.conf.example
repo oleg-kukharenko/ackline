@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: Apache-2.0
+# Fragment for /etc/bluetooth/main.conf on the peripheral (merge into [LE]).
+# 100 ms advertising: rediscovery after a disconnect 0.7-2.2 s instead of
+# 5-27 s with the 1.28 s default. Restart bluetoothd afterwards.
+[LE]
+MinAdvertisementInterval=160
+MaxAdvertisementInterval=160
+
+# On a Linux central used for tests, a 2 s supervision timeout avoided
+# spurious "Connection Timeout" drops seen with the 420 ms kernel default:
+# ConnectionSupervisionTimeout=200
