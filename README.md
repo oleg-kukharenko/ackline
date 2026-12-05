@@ -142,10 +142,10 @@ results:
 - **H4 is unstable**: the heartbeat gap during a download exceeded 2 s in three
   afternoon runs and stayed near 1 s in five evening runs; probably 2.4 GHz
   interference, not proven.
-- **B3's 2 ms timestamp criterion was not confirmed**: the witness had its own
-  clock (differences up to 4.5 ms).
-- **The bench found 9 bugs the unit tests did not**, among them a new BAM taken
-  as the continuation of a VIN and an EndOfMsgAck left in the controller.
+- **B3's 2 ms timestamp criterion is not verified**: the witness had its own
+  clock (differences up to 4.5 ms); data and filtering passed.
+- **The bench found 9 bugs the unit tests did not** — all nine are listed in
+  [docs/results.md](docs/results.md#bugs-found-by-the-sk-tda4vm-bench).
 
 Pitfalls worth knowing before you build something similar: [docs/pitfalls.md](docs/pitfalls.md).
 
@@ -160,8 +160,9 @@ Pitfalls worth knowing before you build something similar: [docs/pitfalls.md](do
 
 ## What it does not do
 
-- **No pairing and no encryption.** Any device in range can read the journal.
-  See [SECURITY.md](SECURITY.md).
+- **No pairing and no encryption yet.** Any device in range can read the
+  journal. Planned: LE Secure Connections pairing with bonding; deferred so that
+  its cost is measured separately. See [SECURITY.md](SECURITY.md).
 - **No phone-to-server relay.** Ackline covers the device-to-phone link; the
   upload from the phone to the fleet server is left to the integrator.
 - One client at a time; no journal rotation.

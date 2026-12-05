@@ -489,18 +489,19 @@ Script: `tests/ti_block_b.sh`.
 | --- | --- | --- | --- |
 | B1 | Stream for 21 min, then `ecu-sim` and its port off for 60 s | Board TX 0, no frame from 0xF9 at the witness. Without an ACK node the generator went error-passive, 15 s after the node came back — error-active | PASS |
 | B2 | 10 starts of `can-host` at 250 and at 500 kbit/s; 5 starts on a silent bus with the stream switched on after 30 s | 250: 10/10, median 61 ms, max 68 ms. 500: 10/10, median 1063 ms, max 2071 ms. Silent bus: 5/5, median 817 ms, max 876 ms from the command that starts the stream. Generator error-active throughout, board TX 0 | PASS |
-| B3 | Stream for 10 min, journal compared with the witness | 4258 records. All found at the witness, data equal, no PGN outside the whitelist. Shortest interval: EEC1 500 ms, others 1000 ms | PASS, except timing (below) |
+| B3 | Stream for 10 min, journal compared with the witness | 4258 records. All found at the witness, data equal, no PGN outside the whitelist. Shortest interval: EEC1 500 ms, others 1000 ms | PASS for data and filtering; the 2 ms timestamp criterion **not verified** (below) |
 | B5 | DM1 by BAM for 21 min, 10 × `dm1 break` | 1286 sessions: 1275 rebuilt from the journal with the correct three codes, 11 incomplete, 11 events 10, no wrong bytes. Board TX 0 | PASS |
 
 Caveats:
 
 - **The run lasted 21 minutes instead of 30** because of a pause calculation error
   in the script. The error is fixed; the 30-minute run was not repeated.
-- **The B3 criterion "timestamp difference at most 2 ms" was not confirmed.**
+- **The B3 criterion "timestamp difference at most 2 ms" is not verified.**
   2110 of 4258 records differ by more than 2 ms, max 4.5 ms. The witness on the
   Pi has its own clock: −36 ms from the board, drifting over 10 minutes. In a
   30 s run the maximum was 0.7 ms. A strict check needs a witness on the same
-  clock, such as a second port of the board.
+  clock, such as a second CAN port of the board; until then the criterion
+  stays in "not verified".
 - **B5 has eleven events 10 for ten requested breaks.** The eleventh session was
   cut when `ecu-sim` was stopped for B1.
 - **The generator's error counters were not recorded:** the MCP2515 driver does
@@ -595,6 +596,27 @@ Caveats and findings:
   app reconnects by itself. Not seen on bench 1; cause not investigated.
 - **V3 and the board's agent defaults:** V4 and V5 ran at MTU 517 although
   MTU 247 + high was best: the chain was already running and was not stopped.
+
+## Bugs found by the SK-TDA4VM bench
+
+Nine bugs in the project's own code were found on this bench. None of them was
+caught by the unit tests, although every J1939 exchange of the test plan was in
+them, typed byte by byte. All are fixed.
+
+| # | Where | What happened | Fix |
+| --- | --- | --- | --- |
+| 1 | `libj1939req` | The ECU aborted a VIN BAM and immediately started a DM1 BAM from the same address; the first DM1 packet was taken as the next VIN packet ("sequence error") | A new announcement from the same source ends the session as "aborted" (J1939-21); unit test added |
+| 2 | `libcancore` | Bitrate detection stuck at 250 kbit/s on a 500 kbit/s bus when one stale frame got in after the port switched | Only valid frames of the current detection window count; unit test added |
+| 3 | `libcancore` | Whether a request was allowed was checked against the wrong whitelist: an EEC1 request would have opened a transmit window | Checked against the request whitelist |
+| 4 | `can-host` | The first request frame after the port restart (leaving listen-only) failed to send | Send retried for 100 ms |
+| 5 | `libcancore` | The window closed before the RTS/CTS EndOfMsgAck left the controller (TX 80 instead of 100; the VIN was still correct) | The core stays a transmitter for 20 ms after the result |
+| 6 | `ecu-sim` | Frames of the bus generator from address 0x00 were dropped as the simulator's own, so distance and engine speed from the bus were not read | No filter by source address: the socket does not receive the simulator's own frames anyway (no `CAN_RAW_RECV_OWN_MSGS`) |
+| 7 | agent | Without `-L`, Live Data took the first 8 identifiers, including request answers and VIN session frames; the app then expected them regularly and showed "signal missing" | Live Data learns only broadcast messages seen 3 times in a row at most 2 s apart |
+| 8 | clients | The learned list of live signals was kept after a peripheral restart | Learned again when `uptime_s` in Status goes down; kept on an ordinary reconnect |
+| 9 | agent | After an instant reboot the phone held 19–35 records the disk had lost, and record numbers were issued again (V6) | `fdatasync` every 100 ms and only synced records streamed (`--sync-ms`); "records lost" placeholders as a safety net; unit test `test_records_lost_fill` |
+
+Bugs 7 and 8 were found during a live demonstration on the phone, not in a
+numbered test.
 
 ## Bench 1 on the board (stage B-0)
 

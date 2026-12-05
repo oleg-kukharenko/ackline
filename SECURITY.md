@@ -9,6 +9,12 @@ measures the transport; a production ELD needs an authenticated, encrypted
 link (LE Secure Connections pairing, or application-level authentication)
 before carrying driver or vehicle data.
 
+**Planned:** LE Secure Connections pairing with bonding, so that only the
+driver's phone can read the journal, plus authentication of the client at the
+application level. It is deferred because the prototype measures the transport
+first: pairing changes the reconnection path, and its cost has to be measured
+on its own rather than mixed into the resume numbers.
+
 Other limits worth knowing:
 
 - one client at a time, without authorisation of that client;
