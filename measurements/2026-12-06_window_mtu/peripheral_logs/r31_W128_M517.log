@@ -1,0 +1,25 @@
+11:25:37.113 journal /tmp/ackline-phone/journal.bin: 100219 valid records, last seq 100219
+11:25:37.113 acknowledged seq 100219 (/tmp/ackline-phone/journal.bin.ack)
+11:25:37.169 journal: process start #108, last seq 100220
+11:25:37.176 control FIFO /tmp/ackline-phone/journal.bin.ctl
+11:25:37.176 generator off
+11:25:37.194 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+11:25:37.219 advertising: ActiveInstances=1
+11:25:37.220 advertising as "ACKLINE"
+11:25:38.470 ATT MTU 517
+11:25:38.563 Status notifications enabled
+11:25:38.620 Live Data notifications enabled
+11:25:38.650 Control: TIME_ANCHOR client 1796541940219 ms, peripheral 1796541938650 ms (-1569 ms), seq 100221
+11:25:38.680 Control: START 100220 (journal last 100220, 1 to send)
+11:25:38.905 drain stats: seq 100220..100220, 0.225 s, 0.11 kB/s, W 128, MTU 517, notifications 2, acks 1, stalls 0 (min 0.0 / median 0.0 / max 0.0 ms, idle 0.000 s), ack latency min 173.8 / median 173.8 / p90 173.8 / max 173.8 ms, socket full 0
+11:25:40.266 journal: last seq 100221, generated 0 this run, 0 Live Data records sent
+11:25:40.266 Journal Data socket closed: shutdown (next 100222, acked 100221, sent 2 records, 0 retransmitted, socket full 0 times)
+11:25:40.266 unregistered, exiting
+11:25:40.357 journal /tmp/ackline-phone/journal.bin: 100221 valid records, last seq 100221
+11:25:40.357 acknowledged seq 0 (/tmp/ackline-phone/journal.bin.ack)
+11:25:40.407 journal: process start #109, last seq 100222
+11:25:42.896 control FIFO /tmp/ackline-phone/journal.bin.ctl
+11:25:42.897 generator off
+11:25:42.924 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+11:25:42.953 advertising: ActiveInstances=1
+11:25:42.953 advertising as "ACKLINE"

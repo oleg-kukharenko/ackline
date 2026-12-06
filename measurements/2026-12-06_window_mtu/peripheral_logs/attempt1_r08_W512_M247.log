@@ -1,0 +1,14 @@
+10:01:01.426 journal /tmp/ackline-phone/journal.bin: 100051 valid records, last seq 100051
+10:01:01.427 acknowledged seq 100051 (/tmp/ackline-phone/journal.bin.ack)
+10:01:01.478 journal: process start #25, last seq 100052
+10:01:01.484 control FIFO /tmp/ackline-phone/journal.bin.ctl
+10:01:01.485 generator off
+10:01:01.503 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+10:01:01.527 advertising: ActiveInstances=1
+10:01:01.528 advertising as "ACKLINE"
+10:01:02.626 ATT MTU 247
+10:01:02.686 Status notifications enabled
+10:01:02.716 Live Data notifications enabled
+10:01:02.746 Control: TIME_ANCHOR client 1796536864236 ms, peripheral 1796536862746 ms (-1490 ms), seq 100053
+10:01:02.776 Control: START 100052 (journal last 100052, 1 to send)
+10:01:03.091 drain stats: seq 100052..100052, 0.315 s, 0.08 kB/s, W 512, MTU 247, notifications 2, acks 1, stalls 0 (min 0.0 / median 0.0 / max 0.0 ms, idle 0.000 s), ack latency min 263.7 / median 263.7 / p90 263.7 / max 263.7 ms, socket full 0

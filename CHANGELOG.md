@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Phone-to-server relay: `ackline-server` (Go, standard library) and the app's
+  relay queue; byte-identical under server stop, 503 and app kill.
+- Measurement only: the peripheral logs window stalls and ACK latency per
+  download; `tools/hci_window_stats.py` measures the same at HCI level.
+- Results: window × MTU matrix on the Pixel 7a, 5 runs per cell
+  (`measurements/2026-12-06_window_mtu/`); MTU 247 + W = 512 + `high` is the
+  fastest phone combination (38.9 kB/s).
+- App: no debug banner; README and docs figures have captions; bench photo and
+  app screenshots added.
+
 ## v0.1.0 — first public release
 
 - BLE peripheral (`ackline-peripheral`) and Linux central (`ackline-client`)

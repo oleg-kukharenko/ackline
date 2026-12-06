@@ -433,7 +433,108 @@ per cent. MTU 247 + W = 512 + `high` (34.78 kB/s, 100,005 records in 69.0 s) is
 the fastest phone result of the project, and the same order as the SK-TDA4VM
 best (34.26 kB/s): with MTU 247 a notification fits one link-layer packet, and
 several go per connection event. The window matters at both MTUs; at
-MTU 247 W = 128 costs 38–46 % against W = 512.
+MTU 247 W = 128 costs 38–46 % against W = 512. These were single runs; the
+matrix below repeats them 5 times per cell and adds W = 256.
+
+## Android: window × MTU matrix, 5 runs per cell (6 December 2026)
+
+The single runs above raised a question from a reader: is the cost of a small
+window mostly ACK latency, and would MTU 247 shrink it? Two hypotheses were
+tested:
+
+- **H-A:** the cost of a small window is ACK latency; at MTU 247 it shrinks.
+- **H-B:** ACK latency is set by the connection interval and the phone, not by
+  the MTU; at MTU 247 a window is sent faster, so the same wait costs a larger
+  share and a small window costs more.
+
+**Conditions** (as in P5 and the section above): bench 1 — ThinkPad T495s
+(Intel AC 9260) as the peripheral, Pixel 7a (Android 17) as the central; a
+journal of 100,000 records (2.4 MB) plus one time anchor per session,
+generator off (`tests/phone_bench.sh`, `-r 0`); app priority `high`, PHY 1M,
+ACK every N = min(128, W/2) records or 200 ms, at most one ACK in flight
+(docs/protocol.md); relay to the server off; app in the foreground, screen on,
+charger connected; no fault injection. MTU 247 was set on the peripheral
+(`ExchangeMTU = 247` in BlueZ `main.conf`, bluetoothd restarted before every
+run), MTU 517 is what the phone negotiates itself. Six cells, W = 128, 256,
+512 × MTU 247, 517, 5 runs each, the cell order rotated every round, all 30
+runs in one session (10:18–11:21, repeats until 11:39). The negotiated ATT MTU
+and the window are in every run's peripheral log; the interval was 15 ms in
+every run (btmon).
+
+**Measured at HCI level** on the peripheral host (btmon, parsed by
+`tools/hci_window_stats.py`): a notification counts as sent when the
+controller reports it completed; the ACK counts when the phone's write
+arrives. A *stall* is an ACK that found the whole window in flight; its *idle*
+is the time the transmitter had nothing to send (last notification completed →
+next one handed to the controller); the *ACK wait* is the last notification
+of the window completed → ACK arrived. The peripheral's own `drain stats` line
+measures the same at the socket level, where the wait includes bluetoothd's
+queue (kept in the raw logs, not used for the conclusions).
+
+| W | MTU | kB/s, median (min–max) | vs W = 512 | Time, s | Stalls | Stall, median / max, ms | Idle, s (share) | ACK wait, median, ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 128 | 247 | 23.10 (22.70–23.25) | −40.6 % | 104.0 | 782 | 56 / 167 | 49.2 (47 %) | 55 |
+| 256 | 247 | 31.40 (29.92–32.19) | −19.2 % | 76.5 | 391 | 59 / 596 | 25.9 (34 %) | 58 |
+| 512 | 247 | **38.88** (36.89–39.48) | — | 61.8 | 195 | 52 / 1280 | 11.4 (18 %) | 51 |
+| 128 | 517 | 16.71 (15.87–16.98) | −28.7 % | 144.0 | 782 | 58 / 712 | 52.6 (36 %) | 57 |
+| 256 | 517 | 20.74 (20.08–21.73) | −11.5 % | 115.8 | 391 | 48 / 183 | 22.6 (20 %) | 47 |
+| 512 | 517 | 23.43 (22.75–24.04) | — | 102.6 | 195 | 60 / 184 | 12.3 (12 %) | 59 |
+
+Medians over 5 runs per cell; stall and wait columns are medians of the
+per-run medians, the maximum is over all runs. Records per notification: 9.85
+at MTU 247, 18–20 at MTU 517; notifications per connection event over the
+whole download (idle events included): 1.5–2.5 at MTU 247, 0.6–0.7 at MTU 517.
+All 30 runs: SHA-256 of the phone's records equal to the journal, 0 gaps,
+0 CRC errors.
+
+![Pixel 7a download speed by window and MTU, with the share of idle time](img/ackline_window_mtu.png)
+
+*Window × MTU on the Pixel 7a: median download speed of 5 runs per cell; the
+label inside each bar is the share of the download during which the
+transmitter stood idle with the whole window in flight, waiting for an ACK.
+The wait itself is the same at both MTUs; MTU 247 sends a window faster, so
+the same wait costs it a larger share.*
+
+**Why every window stalls.** The number of ACKs equals records / W in every
+cell (782, 391, 195), although the app is set to acknowledge every 64 or 128
+records. An ACK is a write request, and its write response waits in
+bluetoothd's queue behind the notifications of the window that this ACK
+released; with at most one ACK in flight the app sends the next ACK only after
+that response, i.e. after the whole window has gone out. The effective
+acknowledgement step is therefore W, and every window ends in a stall of one
+ACK turnaround.
+
+**Answer.** H-B is confirmed, H-A is not. The ACK wait is 47–59 ms (median)
+at both MTUs — 3–4 connection events at 15 ms — so a smaller MTU does not
+shrink it. A window is sent faster at MTU 247 (128 records in about 65 ms
+against about 116 ms at MTU 517, from the transmit time without idle), the same
+wait is a larger share of each cycle, and W = 128 costs 40.6 % against W = 512
+at MTU 247 versus 28.7 % at MTU 517. **For the Pixel 7a: MTU 247 (set on the
+device side), W = 512, priority `high`** — 38.9 kB/s, 100,000 records in 62 s.
+The price of the larger window is heartbeat latency: the longest Status gap was
+0.82 s median, 1.89 s maximum at W = 512 / MTU 247, against 0.63 / 0.67 s at
+W = 128 (limit 2 s).
+
+**The original 27–29 % at MTU 517 (P5) reproduced:** 28.7 % here, with
+16.7 against 23.4 kB/s (P5: 17.3 against 24.4).
+
+**Runs not counted, with their repeats.** Runs 9 (W 128 / MTU 517), 18 (256 /
+517) and 22 (128 / 247) had a link drop in the middle of the download (at
+records 9,857, 81,409 and 61,441). The app reconnected and resumed, and
+SHA-256 matched, but the throughput is not comparable; each cell was run
+again (runs 32–34). Run 31 did not start (the phone's screen was locked) and
+was repeated as run 34. A first attempt of the series (03:28) stopped at its fourth
+run when the phone dropped off Wi-Fi and adb was lost (that download finished,
+but the app's report never arrived); its runs are in the raw data and agree
+with the series (22.83 / 21.41 / 38.28 / 15.93 kB/s for 128/247, 256/517,
+512/247, 128/517, peripheral socket level). The six trial runs (one per cell, 02:44–02:56) are also
+there.
+
+Raw data: `measurements/2026-12-06_window_mtu/` — `runs.csv` (one line per
+run, flagged runs included), `summary.json`, `hci/` (per-run HCI statistics),
+`peripheral_logs/`, `phone_reports.csv` (the app's reports of the trial runs,
+the first attempt, the series and the repeats). Captures are not published:
+they contain device addresses.
 
 # Part 2. SK-TDA4VM bench: real J1939 bus → automotive ARM board → BLE → phone
 

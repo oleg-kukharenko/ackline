@@ -199,6 +199,21 @@ tests/phone_fault.sh p2|p3|p4|multi|random
 RUNS=10 FAULTS_PER_RUN=4 tests/phone_soak.sh
 ```
 
+Window stalls and ACK latency of a download. The peripheral logs one
+`drain stats` line when the backlog present at START is acknowledged (socket
+level). The same at HCI level, from the bench's btmon capture:
+
+```sh
+tools/hci_window_stats.py $WORK/peripheral.btsnoop 512 [LAST_SEQ]   # capture, window W
+```
+
+It prints one JSON object: duration and kB/s, connection interval, LL data
+length, records per notification, notifications per connection event, the
+number of ACKs, stalls (ACKs that found the whole window in flight) with the
+idle time of the transmitter, and the ACK wait. MTU 247 on the peripheral side:
+`ExchangeMTU = 247` under `[GATT]` in `/etc/bluetooth/main.conf`, then restart
+bluetoothd (the Pixel ignores `requestMtu` below 517).
+
 `random` injects faults of random kinds at random points of one drain: phone
 Bluetooth off for 5–30 s or 1 s, `kill -9` of the peripheral, `kill -9` of the
 app process, force-stop of the app (relaunched after 2 s, resuming from its

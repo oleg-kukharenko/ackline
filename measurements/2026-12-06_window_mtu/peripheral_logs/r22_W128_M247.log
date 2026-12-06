@@ -1,0 +1,65 @@
+11:03:11.696 journal /tmp/ackline-phone/journal.bin: 100182 valid records, last seq 100182
+11:03:11.697 acknowledged seq 100182 (/tmp/ackline-phone/journal.bin.ack)
+11:03:11.725 journal: process start #90, last seq 100183
+11:03:11.728 control FIFO /tmp/ackline-phone/journal.bin.ctl
+11:03:11.729 generator off
+11:03:11.747 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+11:03:11.766 advertising: ActiveInstances=1
+11:03:11.767 advertising as "ACKLINE"
+11:03:13.207 ATT MTU 247
+11:03:13.310 Status notifications enabled
+11:03:13.370 Live Data notifications enabled
+11:03:13.493 Control: TIME_ANCHOR client 1796540595012 ms, peripheral 1796540593493 ms (-1519 ms), seq 100184
+11:03:13.550 Control: START 100183 (journal last 100184, 2 to send)
+11:03:13.822 drain stats: seq 100183..100184, 0.272 s, 0.18 kB/s, W 128, MTU 247, notifications 1, acks 1, stalls 0 (min 0.0 / median 0.0 / max 0.0 ms, idle 0.000 s), ack latency min 272.0 / median 272.0 / p90 272.0 / max 272.0 ms, socket full 0
+11:03:15.007 journal: last seq 100184, generated 0 this run, 0 Live Data records sent
+11:03:15.007 Journal Data socket closed: shutdown (next 100185, acked 100184, sent 2 records, 0 retransmitted, socket full 0 times)
+11:03:15.007 unregistered, exiting
+11:03:15.112 journal /tmp/ackline-phone/journal.bin: 100184 valid records, last seq 100184
+11:03:15.112 acknowledged seq 0 (/tmp/ackline-phone/journal.bin.ack)
+11:03:15.178 journal: process start #91, last seq 100185
+11:03:17.888 control FIFO /tmp/ackline-phone/journal.bin.ctl
+11:03:17.889 generator off
+11:03:17.910 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+11:03:17.931 advertising: ActiveInstances=1
+11:03:17.931 advertising as "ACKLINE"
+11:03:23.228 ATT MTU 247
+11:03:23.362 Status notifications enabled
+11:03:23.423 Live Data notifications enabled
+11:03:23.498 Control: TIME_ANCHOR client 1796540605032 ms, peripheral 1796540603498 ms (-1534 ms), seq 100186
+11:03:23.618 Control: START 1 (journal last 100186, 100186 to send)
+11:03:27.908 streaming: next 3841, acked 3712, in flight 128, journal last 100186, sent 3840 records in 390 notifications, retransmitted 0
+11:03:32.918 streaming: next 8321, acked 8192, in flight 128, journal last 100186, sent 8320 records in 845 notifications, retransmitted 0
+11:03:37.908 streaming: next 12673, acked 12544, in flight 128, journal last 100186, sent 12672 records in 1287 notifications, retransmitted 0
+11:03:42.908 streaming: next 17281, acked 17152, in flight 128, journal last 100186, sent 17280 records in 1755 notifications, retransmitted 0
+11:03:47.919 streaming: next 21889, acked 21760, in flight 128, journal last 100186, sent 21888 records in 2223 notifications, retransmitted 0
+11:03:52.908 streaming: next 26625, acked 26496, in flight 128, journal last 100186, sent 26624 records in 2704 notifications, retransmitted 0
+11:03:57.909 streaming: next 31105, acked 30976, in flight 128, journal last 100186, sent 31104 records in 3159 notifications, retransmitted 0
+11:04:02.909 streaming: next 36097, acked 35968, in flight 128, journal last 100186, sent 36096 records in 3666 notifications, retransmitted 0
+11:04:07.908 streaming: next 40577, acked 40448, in flight 128, journal last 100186, sent 40576 records in 4121 notifications, retransmitted 0
+11:04:12.909 streaming: next 45697, acked 45568, in flight 128, journal last 100186, sent 45696 records in 4641 notifications, retransmitted 0
+11:04:17.910 streaming: next 50305, acked 50176, in flight 128, journal last 100186, sent 50304 records in 5109 notifications, retransmitted 0
+11:04:22.912 streaming: next 55425, acked 55296, in flight 128, journal last 100186, sent 55424 records in 5629 notifications, retransmitted 0
+11:04:27.918 streaming: next 60289, acked 60160, in flight 128, journal last 100186, sent 60288 records in 6123 notifications, retransmitted 0
+11:04:30.937 advertising: ActiveInstances=0
+11:04:30.957 Journal Data socket closed: peer hung up (unsubscribe or disconnect) (next 61441, acked 61312, sent 61440 records, 0 retransmitted, socket full 0 times)
+11:04:30.958 Status notifications disabled
+11:04:30.958 Live Data notifications disabled
+11:04:30.961 re-advertising (client disconnected) failed: org.bluez.Error.Failed: Failed to register advertisement
+11:04:30.961 power-cycling adapter hci0 to recover advertising
+11:04:34.925 advertising: ActiveInstances=1
+11:04:34.926 advertising restored (periodic)
+11:04:36.442 Status notifications enabled
+11:04:36.578 Live Data notifications enabled
+11:04:36.638 Control: TIME_ANCHOR client 1796540678159 ms, peripheral 1796540676638 ms (-1521 ms), seq 100187
+11:04:36.698 Control: START 61313 (journal last 100186, 38874 to send)
+11:04:37.908 streaming: next 62465, acked 62336, in flight 128, journal last 100187, sent 62592 records in 6357 notifications, retransmitted 128
+11:04:42.908 streaming: next 67585, acked 67456, in flight 128, journal last 100187, sent 67712 records in 6877 notifications, retransmitted 128
+11:04:47.908 streaming: next 72449, acked 72320, in flight 128, journal last 100187, sent 72576 records in 7371 notifications, retransmitted 128
+11:04:52.908 streaming: next 77569, acked 77440, in flight 128, journal last 100187, sent 77696 records in 7891 notifications, retransmitted 128
+11:04:57.908 streaming: next 82433, acked 82304, in flight 128, journal last 100187, sent 82560 records in 8385 notifications, retransmitted 128
+11:05:02.908 streaming: next 87425, acked 87296, in flight 128, journal last 100187, sent 87552 records in 8892 notifications, retransmitted 128
+11:05:07.909 streaming: next 92161, acked 92032, in flight 128, journal last 100187, sent 92288 records in 9373 notifications, retransmitted 128
+11:05:12.911 streaming: next 97281, acked 97152, in flight 128, journal last 100187, sent 97408 records in 9893 notifications, retransmitted 128
+11:05:16.210 drain stats: seq 61313..100186, 39.512 s, 23.61 kB/s, W 128, MTU 247, notifications 3949, acks 304, stalls 303 (min 73.8 / median 120.9 / max 239.7 ms, idle 39.387 s), ack latency min 73.8 / median 120.9 / p90 178.4 / max 239.7 ms, socket full 0
+11:05:17.899 streaming: next 100188, acked 100187, in flight 0, journal last 100187, sent 100315 records in 10189 notifications, retransmitted 128

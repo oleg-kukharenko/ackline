@@ -1,0 +1,44 @@
+03:32:20.721 journal /tmp/ackline-phone/journal.bin: 100032 valid records, last seq 100032
+03:32:20.721 acknowledged seq 100032 (/tmp/ackline-phone/journal.bin.ack)
+03:32:20.759 journal: process start #18, last seq 100033
+03:32:20.762 control FIFO /tmp/ackline-phone/journal.bin.ctl
+03:32:20.763 generator off
+03:32:20.777 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+03:32:20.797 advertising: ActiveInstances=1
+03:32:20.797 advertising as "ACKLINE"
+03:32:22.223 ATT MTU 247
+03:32:22.387 Status notifications enabled
+03:32:22.432 Live Data notifications enabled
+03:32:22.494 Control: TIME_ANCHOR client 1796513543601 ms, peripheral 1796513542494 ms (-1107 ms), seq 100034
+03:32:22.553 Control: START 100033 (journal last 100033, 1 to send)
+03:32:22.913 drain stats: seq 100033..100033, 0.360 s, 0.07 kB/s, W 512, MTU 247, notifications 2, acks 1, stalls 0 (min 0.0 / median 0.0 / max 0.0 ms, idle 0.000 s), ack latency min 308.9 / median 308.9 / p90 308.9 / max 308.9 ms, socket full 0
+03:32:23.859 journal: last seq 100034, generated 0 this run, 0 Live Data records sent
+03:32:23.859 Journal Data socket closed: shutdown (next 100035, acked 100034, sent 2 records, 0 retransmitted, socket full 0 times)
+03:32:23.859 unregistered, exiting
+03:32:23.942 journal /tmp/ackline-phone/journal.bin: 100034 valid records, last seq 100034
+03:32:23.942 acknowledged seq 0 (/tmp/ackline-phone/journal.bin.ack)
+03:32:23.989 journal: process start #19, last seq 100035
+03:32:25.883 control FIFO /tmp/ackline-phone/journal.bin.ctl
+03:32:25.884 generator off
+03:32:25.904 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+03:32:25.930 advertising: ActiveInstances=1
+03:32:25.931 advertising as "ACKLINE"
+03:32:32.573 ATT MTU 247
+03:32:32.725 Status notifications enabled
+03:32:32.753 Live Data notifications enabled
+03:32:32.813 Control: TIME_ANCHOR client 1796513553919 ms, peripheral 1796513552812 ms (-1107 ms), seq 100036
+03:32:32.888 Control: START 1 (journal last 100035, 100035 to send)
+03:32:36.906 streaming: next 6145, acked 5632, in flight 512, journal last 100036, sent 6144 records in 624 notifications, retransmitted 0
+03:32:41.904 streaming: next 13825, acked 13312, in flight 512, journal last 100036, sent 13824 records in 1404 notifications, retransmitted 0
+03:32:46.905 streaming: next 21505, acked 20992, in flight 512, journal last 100036, sent 21504 records in 2184 notifications, retransmitted 0
+03:32:51.906 streaming: next 29185, acked 28672, in flight 512, journal last 100036, sent 29184 records in 2964 notifications, retransmitted 0
+03:32:56.909 streaming: next 37377, acked 36864, in flight 512, journal last 100036, sent 37376 records in 3796 notifications, retransmitted 0
+03:33:01.908 streaming: next 45569, acked 45056, in flight 512, journal last 100036, sent 45568 records in 4628 notifications, retransmitted 0
+03:33:06.906 streaming: next 54273, acked 53760, in flight 512, journal last 100036, sent 54272 records in 5512 notifications, retransmitted 0
+03:33:11.903 streaming: next 61953, acked 61440, in flight 512, journal last 100036, sent 61952 records in 6292 notifications, retransmitted 0
+03:33:16.904 streaming: next 70657, acked 70144, in flight 512, journal last 100036, sent 70656 records in 7176 notifications, retransmitted 0
+03:33:21.904 streaming: next 78849, acked 78336, in flight 512, journal last 100036, sent 78848 records in 8008 notifications, retransmitted 0
+03:33:26.906 streaming: next 86529, acked 86016, in flight 512, journal last 100036, sent 86528 records in 8788 notifications, retransmitted 0
+03:33:31.910 streaming: next 94721, acked 94208, in flight 512, journal last 100036, sent 94720 records in 9620 notifications, retransmitted 0
+03:33:35.604 drain stats: seq 1..100035, 62.716 s, 38.28 kB/s, W 512, MTU 247, notifications 10160, acks 196, stalls 195 (min 194.3 / median 315.0 / max 525.5 ms, idle 62.490 s), ack latency min 119.8 / median 315.0 / p90 391.0 / max 525.5 ms, socket full 0
+03:33:36.894 streaming: next 100037, acked 100036, in flight 0, journal last 100036, sent 100036 records in 10160 notifications, retransmitted 0

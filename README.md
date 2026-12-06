@@ -13,10 +13,16 @@ from the phone to the server is part of the project too.
 
 ![Architecture: Raspberry Pi as the truck, SK-TDA4VM automotive board as the in-cab device, Android phone](docs/img/ackline_architecture.png)
 
+*Figure 1. The data path on the hardware bench. A Raspberry Pi plays the truck
+(J1939 stream and an engine ECU answering requests); the SK-TDA4VM automotive
+board is the in-cab device: it reads the bus in listen-only mode, journals the
+frames and serves them over BLE; the Android phone downloads the journal and
+relays it to the fleet server over HTTPS.*
+
 | Measured | Result |
 | --- | --- |
 | 300 random faults in one transfer (adapter off, `kill -9` and SIGTERM of the peripheral, `kill -9` of the client), 1 h 45 min | 315,312 records, byte-identical, no manual action |
-| Download to Android (Pixel 7a), laptop peripheral | 11.9–13.3 kB/s at `balanced`, 24.4–24.7 kB/s at `high` connection priority |
+| Download to Android (Pixel 7a), laptop peripheral | 11.9–13.3 kB/s at `balanced`, 24.4–24.7 kB/s at `high` connection priority; 38.9 kB/s with MTU 247, W = 512, `high` (median of 5) |
 | Download from the automotive SK-TDA4VM board (Bluetooth 4.2) | 12.5–34.3 kB/s; best MTU 247 + `high` |
 | State changes on the phone, bus → board → phone, 60 transitions | 0.2–4.4 s, limit 5 s |
 | Listen-only on a live 250 kbit/s bus, 21 min | 0 frames transmitted, nothing acknowledged |
@@ -70,6 +76,21 @@ An in-cab device of an ELD system has three jobs that look simple and are not:
 Details: [docs/protocol.md](docs/protocol.md).
 
 ![Protocol: START, window, cumulative ACK, restart from the expected record, Status heartbeat](docs/img/ackline_protocol.png)
+
+*Figure 2. The download protocol. The phone's START names the first record it
+does not hold; the device sends at most W records past the last cumulative ACK;
+after a gap, a CRC error or a reconnect the phone simply sends START again. The
+Status heartbeat every 500 ms is what tells the phone the device is alive.*
+
+### The phone app
+
+| ![Live stream: data fresh, engine speed and wheel speed](docs/img/app_live.png) | ![Download and relay: MTU, window, counters, records confirmed by the server](docs/img/app_relay.png) | ![Engine switched off: the app shows "engine off, bus silent"](docs/img/app_engine_off.png) |
+| --- | --- | --- |
+| *Figure 3a. Live stream after the download: "data fresh" comes from the Status heartbeat (frame age 0.5 s); engine and wheel speed from the Live Data path, 1 s old.* | *Figure 3b. Connection and counters during a download: negotiated ATT MTU 517, window W = 256 with an ACK every 128 records, 10.2 records per notification, and the relay's "Confirmed by server" counter following the download.* | *Figure 3c. Engine switched off on the simulated bus: within seconds the app shows "engine off, bus silent" (engine speed 0 rpm, last frame 4.8 s ago) — a state, not a lost link.* |
+
+Screenshots: Pixel 7a, Android 17, laptop peripheral with the built-in
+generator (synthetic data). Total distance, engine hours and VIN are empty
+because the generator does not send those PGNs.
 
 ## What is in the repository
 
@@ -125,6 +146,15 @@ with two MCP2515 controllers plays the truck, a Pixel 7a the driver's phone.
 Wiring, termination, start-up and scripts: [docs/test-bench.md](docs/test-bench.md);
 the board: [docs/board-sk-tda4vm.md](docs/board-sk-tda4vm.md).
 
+![Bench 2: the truck simulator in its enclosure connected by a CAN cable to the SK-TDA4VM board](docs/img/bench2_photo.jpg)
+
+*Figure 4. Bench 2. Left: the truck simulator — a Raspberry Pi Zero 2 W with
+MCP2515 CAN controllers in an enclosure, generating the J1939 stream and
+answering requests as the engine ECU. The twisted pair is the 250 kbit/s CAN
+bus. Right: the SK-TDA4VM board (TDA4VM automotive processor) as the in-cab
+device; the antenna belongs to its Wi-Fi/Bluetooth module, which serves the
+journal to the phone over BLE.*
+
 The truck side can also be built with
 [CAN-logger](https://github.com/oleg-kukharenko/CAN-logger), a two-bus CAN
 device on a Raspberry Pi Zero 2 W that works as a J1939 logger and also as a
@@ -144,9 +174,15 @@ results:
   records the disk no longer had, and numbers were issued again. Streaming
   only synced records fixed it; `kill -9` had never shown the problem.
 - **MTU 247 beats MTU 517** on both peripheral controllers and on the phone
-  (34.78 against 23.15–23.57 kB/s at W = 512, `high`): a notification longer
-  than one link-layer packet costs a whole connection event. On Android 17 the
-  phone negotiates 517 itself, so the limit has to be set on the device side.
+  (38.9 against 23.4 kB/s at W = 512, `high`, median of 5 runs): a
+  notification longer than one link-layer packet costs a whole connection
+  event. On Android 17 the phone negotiates 517 itself, so the limit has to be
+  set on the device side.
+- **A small window costs more at MTU 247, not less** (W = 128: −40.6 %
+  against −28.7 % at MTU 517). The phone's ACK arrives 47–59 ms after a window
+  at both MTUs and, with one ACK in flight, only once per window; MTU 247 sends
+  the window faster, so the wait weighs more. Recommended for the Pixel 7a:
+  MTU 247, W = 512, `high`.
 - **H4 is unstable**: the heartbeat gap during a download exceeded 2 s in three
   afternoon runs and stayed near 1 s in five evening runs; probably 2.4 GHz
   interference, not proven.
@@ -154,6 +190,13 @@ results:
   clock (differences up to 4.5 ms); data and filtering passed.
 - **The bench found 9 bugs the unit tests did not** — all nine are listed in
   [docs/results.md](docs/results.md#bugs-found-by-the-sk-tda4vm-bench).
+
+![Pixel 7a download speed by window and MTU, with the share of idle time](docs/img/ackline_window_mtu.png)
+
+*Figure 5. Download speed on the Pixel 7a by window W and ATT MTU (median of 5
+runs per cell, 100,000 records, priority `high`). Inside each bar: the share of
+the download the transmitter stood idle waiting for an ACK. Details:
+[docs/results.md](docs/results.md#android-window--mtu-matrix-5-runs-per-cell-6-december-2026).*
 
 Pitfalls worth knowing before you build something similar: [docs/pitfalls.md](docs/pitfalls.md).
 

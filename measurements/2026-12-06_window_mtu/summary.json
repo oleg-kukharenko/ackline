@@ -1,0 +1,134 @@
+{
+ "128_247": {
+  "n": 5,
+  "kBps_median": 23.1,
+  "kBps_min": 22.7,
+  "kBps_max": 23.25,
+  "drain_s_median": 104.011,
+  "stalls_median": 782,
+  "stall_median_ms": 56.3,
+  "stall_max_ms": 167.1,
+  "idle_s_median": 49.163,
+  "idle_share": 0.4669135062499396,
+  "ack_wait_median_ms": 55.2,
+  "interval": [
+   15.0
+  ],
+  "att_mtu": [
+   247
+  ],
+  "rpn": 9.85,
+  "npe": 1.47,
+  "cost_vs_512": 0.4058641975308642
+ },
+ "256_247": {
+  "n": 5,
+  "kBps_median": 31.4,
+  "kBps_min": 29.92,
+  "kBps_max": 32.19,
+  "drain_s_median": 76.546,
+  "stalls_median": 391,
+  "stall_median_ms": 59.1,
+  "stall_max_ms": 595.9,
+  "idle_s_median": 25.885,
+  "idle_share": 0.33594712669429816,
+  "ack_wait_median_ms": 58.0,
+  "interval": [
+   15.0
+  ],
+  "att_mtu": [
+   247
+  ],
+  "rpn": 9.85,
+  "npe": 1.99,
+  "cost_vs_512": 0.1923868312757202
+ },
+ "512_247": {
+  "n": 5,
+  "kBps_median": 38.88,
+  "kBps_min": 36.89,
+  "kBps_max": 39.48,
+  "drain_s_median": 61.847,
+  "stalls_median": 195,
+  "stall_median_ms": 52.3,
+  "stall_max_ms": 1280.3,
+  "idle_s_median": 11.368,
+  "idle_share": 0.18370071305310456,
+  "ack_wait_median_ms": 50.6,
+  "interval": [
+   15.0
+  ],
+  "att_mtu": [
+   247
+  ],
+  "rpn": 9.85,
+  "npe": 2.47,
+  "cost_vs_512": 0.0
+ },
+ "128_517": {
+  "n": 5,
+  "kBps_median": 16.71,
+  "kBps_min": 15.87,
+  "kBps_max": 16.98,
+  "drain_s_median": 143.972,
+  "stalls_median": 782,
+  "stall_median_ms": 58.4,
+  "stall_max_ms": 711.9,
+  "idle_s_median": 52.632,
+  "idle_share": 0.36441214905159786,
+  "ack_wait_median_ms": 57.2,
+  "interval": [
+   15.0
+  ],
+  "att_mtu": [
+   517
+  ],
+  "rpn": 18.29,
+  "npe": 0.57,
+  "cost_vs_512": 0.2868117797695262
+ },
+ "256_517": {
+  "n": 5,
+  "kBps_median": 20.74,
+  "kBps_min": 20.08,
+  "kBps_max": 21.73,
+  "drain_s_median": 115.847,
+  "stalls_median": 391,
+  "stall_median_ms": 48.0,
+  "stall_max_ms": 182.6,
+  "idle_s_median": 22.642,
+  "idle_share": 0.19735941075276,
+  "ack_wait_median_ms": 46.6,
+  "interval": [
+   15.0
+  ],
+  "att_mtu": [
+   517
+  ],
+  "rpn": 19.69,
+  "npe": 0.66,
+  "cost_vs_512": 0.11481007255655151
+ },
+ "512_517": {
+  "n": 5,
+  "kBps_median": 23.43,
+  "kBps_min": 22.75,
+  "kBps_max": 24.04,
+  "drain_s_median": 102.559,
+  "stalls_median": 195,
+  "stall_median_ms": 59.5,
+  "stall_max_ms": 184.3,
+  "idle_s_median": 12.262,
+  "idle_share": 0.11935446192181903,
+  "ack_wait_median_ms": 58.5,
+  "interval": [
+   15.0
+  ],
+  "att_mtu": [
+   517
+  ],
+  "rpn": 20.48,
+  "npe": 0.72,
+  "cost_vs_512": 0.0
+ }
+}

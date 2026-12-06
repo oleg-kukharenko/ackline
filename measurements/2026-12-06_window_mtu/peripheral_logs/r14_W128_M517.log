@@ -1,0 +1,61 @@
+10:45:03.818 journal /tmp/ackline-phone/journal.bin: 100149 valid records, last seq 100149
+10:45:03.818 acknowledged seq 100149 (/tmp/ackline-phone/journal.bin.ack)
+10:45:03.976 journal: process start #74, last seq 100150
+10:45:03.990 control FIFO /tmp/ackline-phone/journal.bin.ctl
+10:45:03.991 generator off
+10:45:04.033 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+10:45:04.071 advertising: ActiveInstances=1
+10:45:04.072 advertising as "ACKLINE"
+10:45:05.197 ATT MTU 517
+10:45:05.332 Status notifications enabled
+10:45:05.393 Live Data notifications enabled
+10:45:05.452 Control: TIME_ANCHOR client 1796539506956 ms, peripheral 1796539505452 ms (-1504 ms), seq 100151
+10:45:05.512 Control: START 100150 (journal last 100151, 2 to send)
+10:45:05.707 drain stats: seq 100150..100151, 0.195 s, 0.25 kB/s, W 128, MTU 517, notifications 1, acks 1, stalls 0 (min 0.0 / median 0.0 / max 0.0 ms, idle 0.000 s), ack latency min 194.7 / median 194.7 / p90 194.7 / max 194.7 ms, socket full 0
+10:45:07.065 journal: last seq 100151, generated 0 this run, 0 Live Data records sent
+10:45:07.065 Journal Data socket closed: shutdown (next 100152, acked 100151, sent 2 records, 0 retransmitted, socket full 0 times)
+10:45:07.065 unregistered, exiting
+10:45:07.403 journal /tmp/ackline-phone/journal.bin: 100151 valid records, last seq 100151
+10:45:07.403 acknowledged seq 0 (/tmp/ackline-phone/journal.bin.ack)
+10:45:07.498 journal: process start #75, last seq 100152
+10:45:09.895 control FIFO /tmp/ackline-phone/journal.bin.ctl
+10:45:09.902 generator off
+10:45:09.940 GATT application registered (service 7c480000-4605-4808-8f71-c12dd631d5e8)
+10:45:09.965 advertising: ActiveInstances=1
+10:45:09.966 advertising as "ACKLINE"
+10:45:16.328 ATT MTU 517
+10:45:16.492 Status notifications enabled
+10:45:16.522 Live Data notifications enabled
+10:45:16.582 Control: TIME_ANCHOR client 1796539518083 ms, peripheral 1796539516582 ms (-1501 ms), seq 100153
+10:45:16.644 Control: START 1 (journal last 100153, 100153 to send)
+10:45:20.933 streaming: next 3073, acked 2944, in flight 128, journal last 100153, sent 3072 records in 168 notifications, retransmitted 0
+10:45:25.922 streaming: next 6529, acked 6400, in flight 128, journal last 100153, sent 6528 records in 357 notifications, retransmitted 0
+10:45:30.928 streaming: next 9985, acked 9856, in flight 128, journal last 100153, sent 9984 records in 546 notifications, retransmitted 0
+10:45:35.926 streaming: next 13313, acked 13184, in flight 128, journal last 100153, sent 13312 records in 728 notifications, retransmitted 0
+10:45:40.924 streaming: next 16897, acked 16768, in flight 128, journal last 100153, sent 16896 records in 924 notifications, retransmitted 0
+10:45:45.923 streaming: next 20225, acked 20096, in flight 128, journal last 100153, sent 20224 records in 1106 notifications, retransmitted 0
+10:45:50.933 streaming: next 23937, acked 23808, in flight 128, journal last 100153, sent 23936 records in 1309 notifications, retransmitted 0
+10:45:55.938 streaming: next 27649, acked 27520, in flight 128, journal last 100153, sent 27648 records in 1512 notifications, retransmitted 0
+10:46:00.922 streaming: next 31361, acked 31232, in flight 128, journal last 100153, sent 31360 records in 1715 notifications, retransmitted 0
+10:46:05.923 streaming: next 34305, acked 34176, in flight 128, journal last 100153, sent 34304 records in 1876 notifications, retransmitted 0
+10:46:10.935 streaming: next 37505, acked 37376, in flight 128, journal last 100153, sent 37504 records in 2051 notifications, retransmitted 0
+10:46:15.929 streaming: next 40833, acked 40704, in flight 128, journal last 100153, sent 40832 records in 2233 notifications, retransmitted 0
+10:46:20.926 streaming: next 44801, acked 44672, in flight 128, journal last 100153, sent 44800 records in 2450 notifications, retransmitted 0
+10:46:25.926 streaming: next 48257, acked 48128, in flight 128, journal last 100153, sent 48256 records in 2639 notifications, retransmitted 0
+10:46:30.925 streaming: next 51841, acked 51712, in flight 128, journal last 100153, sent 51840 records in 2835 notifications, retransmitted 0
+10:46:35.935 streaming: next 55169, acked 55040, in flight 128, journal last 100153, sent 55168 records in 3017 notifications, retransmitted 0
+10:46:40.928 streaming: next 58625, acked 58496, in flight 128, journal last 100153, sent 58624 records in 3206 notifications, retransmitted 0
+10:46:45.928 streaming: next 61825, acked 61696, in flight 128, journal last 100153, sent 61824 records in 3381 notifications, retransmitted 0
+10:46:50.929 streaming: next 65409, acked 65280, in flight 128, journal last 100153, sent 65408 records in 3577 notifications, retransmitted 0
+10:46:55.928 streaming: next 68865, acked 68736, in flight 128, journal last 100153, sent 68864 records in 3766 notifications, retransmitted 0
+10:47:00.922 streaming: next 72577, acked 72448, in flight 128, journal last 100153, sent 72576 records in 3969 notifications, retransmitted 0
+10:47:05.928 streaming: next 75905, acked 75776, in flight 128, journal last 100153, sent 75904 records in 4151 notifications, retransmitted 0
+10:47:10.924 streaming: next 79617, acked 79488, in flight 128, journal last 100153, sent 79616 records in 4354 notifications, retransmitted 0
+10:47:15.923 streaming: next 82561, acked 82432, in flight 128, journal last 100153, sent 82560 records in 4515 notifications, retransmitted 0
+10:47:20.925 streaming: next 85761, acked 85632, in flight 128, journal last 100153, sent 85760 records in 4690 notifications, retransmitted 0
+10:47:25.936 streaming: next 88961, acked 88832, in flight 128, journal last 100153, sent 88960 records in 4865 notifications, retransmitted 0
+10:47:30.922 streaming: next 92289, acked 92160, in flight 128, journal last 100153, sent 92288 records in 5047 notifications, retransmitted 0
+10:47:35.923 streaming: next 95233, acked 95104, in flight 128, journal last 100153, sent 95232 records in 5208 notifications, retransmitted 0
+10:47:40.925 streaming: next 98305, acked 98176, in flight 128, journal last 100153, sent 98304 records in 5376 notifications, retransmitted 0
+10:47:44.426 drain stats: seq 1..100153, 147.782 s, 16.27 kB/s, W 128, MTU 517, notifications 5477, acks 783, stalls 782 (min 106.8 / median 179.9 / max 812.9 ms, idle 147.341 s), ack latency min 106.8 / median 179.9 / p90 241.4 / max 812.9 ms, socket full 0
+10:47:45.914 streaming: next 100154, acked 100153, in flight 0, journal last 100153, sent 100153 records in 5477 notifications, retransmitted 0
